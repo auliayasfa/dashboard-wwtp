@@ -85,6 +85,14 @@ input[type=file]{padding:4px;margin-right:8px;max-width:100%}
 input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right:10px;padding:7px 14px;border:0;border-radius:8px;background:#0b7f74;color:#fff;cursor:pointer}
 #rst{background:transparent;font-weight:600}
 @media(max-width:600px){.top{padding:22px 20px;border-radius:18px}.bar{grid-template-columns:96px 1fr 50px}.card{padding:18px}}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:14px;box-shadow:var(--sh);width:max-content;max-width:100%;margin-bottom:12px;overflow-x:auto}
+.tabs button{border:0;background:transparent;font-weight:600;color:var(--mut);padding:9px 16px;border-radius:10px;white-space:nowrap}
+.tabs button.on{background:#0b7f74;color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--out);outline-offset:2px}
+main[data-tab="d"] #kpis,main[data-tab="d"]>.grid2,main[data-tab="d"] #dat,main[data-tab="e"] #dbt{display:none}
+.kpi small{font-size:.85rem;font-weight:600;color:var(--mut)}
+.qf{display:flex;flex-wrap:wrap;gap:16px}.qf label{font-size:.85rem;color:var(--mut)}.qf input{width:140px;margin-top:4px}.qf b{display:block;font-size:1.15rem;color:var(--tx);margin-top:4px}
+#dbt .card{margin-bottom:14px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -92,8 +100,8 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
 <main>
 <div class="top">
   <div>
-    <h1>Efektivitas Pengolahan WWTP</h1>
-    <div class="sub">Perbandingan air limbah inlet dan outlet, pengujian bulanan</div>
+    <h1>Dashboard Pengolahan WWTP</h1>
+    <div class="sub">Efektivitas pengolahan dan debit air limbah, pengujian bulanan</div>
   </div>
   <label>Bulan pengujian<br>
     <select id="bln"></select></label>
@@ -117,7 +125,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right
     <tbody id="tb"></tbody></table></div>
   <p class="note" id="hint"></p>
   <p class="note">Baku mutu awal adalah nilai asumsi; sesuaikan dengan izin pembuangan atau peraturan yang berlaku bagi fasilitas Anda. Data Jan–Okt 2026 adalah contoh. Ganti dengan hasil uji lab di tabel ini (tersimpan di browser Anda).</p>
-  <p class="note"><b>Unggah data:</b> pilih file Excel (.xlsx) atau CSV dengan kolom <i>Bulan, Parameter, Inlet, Outlet</i> dan opsional <i>Baku Mutu</i>. Satu file boleh berisi banyak bulan; data bulan yang sama akan ditimpa.</p>
+  <p class="note"><b>Unggah data:</b> pilih file Excel (.xlsx) atau CSV dengan kolom <i>Bulan, Parameter, Inlet, Outlet</i> dan opsional <i>Baku Mutu</i>. Satu file boleh berisi banyak bulan; data bulan yang sama akan ditimpa. Untuk debit, tambahkan baris dengan Parameter "Debit" (Inlet dan Outlet dalam m³/hari; kolom Baku Mutu diisi kapasitas desain).</p>
   <input type="file" id="fil" accept=".csv,.xlsx,.xls,.txt" aria-label="Unggah file data">
   <button id="rst">Kembalikan data contoh</button>
   <p class="note" id="msg" role="status"></p>
@@ -212,12 +220,42 @@ const chipsEl=document.createElement("div");chipsEl.className="chips";chipsEl.se
 document.getElementById("kpis").before(chipsEl);
 function drawChips(){const cur=sel.value;chipsEl.innerHTML=["all"].concat(BLN.map((_,i)=>String(i))).map(v=>{const i=v==="all"?-1:+v;const has=i>=0&&Object.keys(DATA[i]||{}).length;return`<button type="button" data-v="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${i<0?"Semua":BLN[i].slice(0,3)}${has?"<u></u>":""}</button>`}).join("")}
 chipsEl.onclick=e=>{const b=e.target.closest("button");if(b){sel.value=b.dataset.v;render()}};
-const _render=render;render=function(){_render();drawChips()};
+const DAYS=[31,28,31,30,31,30,31,31,30,31,30,31],QP=['tss','bod','cod','cu','fe','oil'];
+function sampleQ(){for(let m=0;m<10;m++){const f=1+.12*Math.sin(m*1.3);DATA[m].q=[Math.round(820*f),Math.round(795*f)]}STD.q=1000}
+const _seed=seed;seed=function(){_seed();sampleQ()};
+const mainEl=document.querySelector('main');mainEl.dataset.tab='e';
+document.getElementById('ttl').closest('.card').id='dat';
+const tabs=document.createElement('div');tabs.className='tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Menu dashboard');
+[['e','Efektivitas pengolahan'],['d','Debit air limbah']].forEach(([t,n])=>{const b=document.createElement('button');b.type='button';b.dataset.t=t;b.textContent=n;if(t==='e')b.className='on';tabs.append(b)});
+mainEl.querySelector('.top').after(tabs);
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;mainEl.dataset.tab=b.dataset.t;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));window.scrollTo({top:0})};
+const fe=document.getElementById('fil'),upl=document.createElement('div');upl.className='card';upl.innerHTML='<h2>Unggah data</h2>';
+upl.append(fe.previousElementSibling,fe,document.getElementById('rst'),document.getElementById('msg'));mainEl.append(upl);
+const dbt=document.createElement('div');dbt.id='dbt';mainEl.insertBefore(dbt,document.getElementById('dat'));
+dbt.addEventListener('change',e=>{const t=e.target,v=t.value===''?NaN:parseFloat(t.value);if(t.dataset.cap){if(isFinite(v)&&v>0)STD.q=v}else if(t.dataset.q){const m=+sel.value;DATA[m]=DATA[m]||{};const r=DATA[m].q||[NaN,NaN];r[+t.dataset.q]=v;DATA[m].q=r}save();render()});
+function drawDebit(){
+ const m=sel.value==='all'?'all':+sel.value,edit=m!=='all',cap=STD.q||1000,[qi,qo]=get(m,'q');
+ let vol=NaN;
+ if(edit){if(ok(qo))vol=qo*DAYS[m]}else{let s=0,n=0;BLN.forEach((b,i)=>{const r=(DATA[i]||{}).q;if(r&&ok(r[1])){s+=r[1]*DAYS[i];n++}});if(n)vol=s}
+ const use=ok(qi)?qi/cap*100:NaN,lab=edit?BLN[m]+' 2026':'rata-rata semua bulan';
+ const kp=(b,s,c)=>`<div class='kpi'><b${c?` style='color:${c}'`:''}>${b}</b><span>${s}</span></div>`;
+ const kpis=kp(fmt(qi,0)+' <small>m³/hari</small>','Debit inlet rata-rata')+kp(fmt(qo,0)+' <small>m³/hari</small>','Debit outlet rata-rata')+kp(fmt(vol,0)+' <small>m³</small>',edit?'Volume outlet bulan ini ('+DAYS[m]+' hari)':'Total volume outlet semua bulan')+kp(ok(use)?use.toFixed(1)+'%':'–','Pemanfaatan kapasitas desain',ok(use)&&use>100?'var(--bad)':'');
+ const vs=[];BLN.forEach((b,i)=>{const r=(DATA[i]||{}).q;if(r)r.forEach(v=>{if(ok(v))vs.push(v)})});
+ const W=560,H=240,L=50,R=8,T=12,B=28,hi=Math.max(cap,...vs)*1.1,y=v=>T+(H-T-B)*(1-v/hi),bw=(W-L-R)/12;
+ let g='';for(let t=0;t<=4;t++){const v=hi*t/4;g+=`<line x1='${L}' x2='${W-R}' y1='${y(v)}' y2='${y(v)}' stroke='var(--ln)'/><text x='${L-6}' y='${y(v)+4}' text-anchor='end'>${Math.round(v).toLocaleString('id-ID')}</text>`}
+ const bars=BLN.map((b,i)=>{const r=(DATA[i]||{}).q||[],dim=edit&&i!==m?.35:1,x0=L+i*bw+bw*.1,w=bw*.4;return [0,1].map(j=>ok(r[j])?`<rect x='${x0+j*w}' y='${y(r[j])}' width='${w-1}' height='${H-B-y(r[j])}' rx='2' fill='${j?'var(--out)':'var(--in)'}' opacity='${dim}'/>`:'').join('')+`<text x='${L+i*bw+bw/2}' y='${H-8}' text-anchor='middle'>${b.slice(0,3)}</text>`}).join('');
+ const chart=`<svg viewBox='0 0 ${W} ${H}' role='img' aria-label='Debit inlet dan outlet per bulan'>${g}${bars}<line x1='${L}' x2='${W-R}' y1='${y(cap)}' y2='${y(cap)}' stroke='var(--bad)' stroke-dasharray='5 4' stroke-width='1.5'/></svg>`;
+ const inp=(a,v,l)=>edit?`<label>${l}<br><input type='number' step='any' ${a} value='${ok(v)?v:''}'></label>`:`<label>${l}<b>${fmt(v,0)}</b></label>`;
+ const form=`<div class='qf'>${inp(`data-q='0'`,qi,'Debit inlet (m³/hari)')}${inp(`data-q='1'`,qo,'Debit outlet (m³/hari)')}<label>Kapasitas desain (m³/hari)<br><input type='number' step='any' data-cap='1' value='${cap}'></label></div><p class='note'>${edit?'Ubah angka debit bulan ini langsung di kolom di atas.':'Pilih satu bulan untuk mengubah debit. Kapasitas desain bisa diubah di sini.'}</p>`;
+ const rows=QP.map(k=>{const p=P.find(x=>x.k===k),[i,o]=get(m,k),bi=ok(i)&&ok(qi)?i*qi/1000:NaN,bo=ok(o)&&ok(qo)?o*qo/1000:NaN;return`<tr><td>${p.n}</td><td>${fmt(i,p.d)}</td><td>${fmt(o,p.d)}</td><td>${fmt(bi,2)}</td><td>${fmt(bo,2)}</td><td>${ok(bi)&&ok(bo)?fmt(bi-bo,2):'–'}</td></tr>`}).join('');
+ dbt.innerHTML=`<div class='kpis'>${kpis}</div><div class='grid2'><div class='card'><h2>Debit per bulan</h2><div class='leg'><span><i style='background:var(--in)'></i>Inlet</span><span><i style='background:var(--out)'></i>Outlet</span><span><i style='background:var(--bad)'></i>Kapasitas desain</span></div>${chart}</div><div class='card'><h2>Data debit: ${lab}</h2>${form}</div></div><div class='card'><h2>Beban pencemaran: ${lab}</h2><div class='scroll'><table><thead><tr><th>Parameter</th><th>Inlet (mg/L)</th><th>Outlet (mg/L)</th><th>Beban inlet (kg/hari)</th><th>Beban outlet (kg/hari)</th><th>Tersisihkan (kg/hari)</th></tr></thead><tbody>${rows}</tbody></table></div><p class='note'>Beban = konsentrasi x debit / 1.000. Beban inlet memakai debit inlet dan beban outlet memakai debit outlet. Untuk semua bulan, dihitung dari rata-rata.</p></div>`;
+}
+const _render=render;render=function(){_render();drawChips();drawDebit()};
 sel.onchange=render;par.onchange=trend;
 const norm=s=>String(s==null?"":s).toLowerCase().replace(/[^a-z0-9]/g,"");
 const MON=["jan","feb","mar","apr","mei","jun","jul","agu","sep","okt","nov","des"],ALT={may:4,aug:7,agt:7,oct:9,dec:11};
 function monthOf(v){if(typeof v==="number"&&v>=1&&v<=12)return Math.round(v)-1;const s=norm(v);if(/^\d{1,2}$/.test(s)&&+s>=1&&+s<=12)return +s-1;const a=s.slice(0,3);const i=MON.indexOf(a);return i>=0?i:(a in ALT?ALT[a]:-1)}
-function paramOf(v){const s=norm(v);if(!s)return null;if(s==="tss")return"tss";if(s==="ph")return"ph";if(s==="bod"||s==="bod5")return"bod";if(s==="cod")return"cod";if(s.includes("klor")||s==="cl2"||s==="cl")return"cl";if(s.includes("tembaga")||s==="cu")return"cu";if(s.includes("besi")||s==="fe")return"fe";if(s.includes("minyak")||s.includes("oil"))return"oil";if(s.includes("coli")||s==="fc")return"fc";return null}
+function paramOf(v){const s=norm(v);if(!s)return null;if(s.includes("debit")||s==="q")return"q";if(s==="tss")return"tss";if(s==="ph")return"ph";if(s==="bod"||s==="bod5")return"bod";if(s==="cod")return"cod";if(s.includes("klor")||s==="cl2"||s==="cl")return"cl";if(s.includes("tembaga")||s==="cu")return"cu";if(s.includes("besi")||s==="fe")return"fe";if(s.includes("minyak")||s.includes("oil"))return"oil";if(s.includes("coli")||s==="fc")return"fc";return null}
 function num(v){if(typeof v==="number")return isFinite(v)?v:NaN;let s=String(v==null?"":v).trim().replace(/^[<>≤≥=\s]+/,"");if(!s)return NaN;const c=s.lastIndexOf(","),d=s.lastIndexOf(".");if(c>=0&&d>=0)s=c>d?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");else if(c>=0)s=s.replace(",",".");const n=parseFloat(s);return isFinite(n)?n:NaN}
 function parseCSV(t){t=t.replace(/^\uFEFF/,"");const f=t.split(/\r?\n/)[0]||"";const dl=[";","\t",","].sort((a,b)=>f.split(b).length-f.split(a).length)[0];const out=[];t.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const r=[];let cur="",q=false;for(const ch of l){if(ch=='"')q=!q;else if(ch===dl&&!q){r.push(cur);cur=""}else cur+=ch}r.push(cur);out.push(r)});return out}
 function importRows(rows){
