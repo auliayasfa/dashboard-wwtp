@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard Efektivitas WWTP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f6f5;--card:#fff;--tx:#12302c;--mut:#5d7570;--ln:#d6e2df;--in:#b4692f;--out:#0f7a6d;--ok:#1b7f4b;--bad:#c0392b;--okbg:#e2f3ea;--badbg:#fbe5e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a18;--card:#152623;--tx:#e3f0ed;--mut:#8fa9a4;--ln:#274039;--in:#e0954f;--out:#3cc2ae;--ok:#5fd394;--bad:#ff8a7a;--okbg:#18382b;--badbg:#412421}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font:600 1.5rem/1.2 Georgia,"Times New Roman",serif;margin:0}
+h2{font:600 1rem/1.3 Georgia,serif;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.sub{color:var(--mut);font-size:.85rem;margin-top:4px}
+select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+select:focus-visible,input:focus-visible{outline:2px solid var(--out);outline-offset:1px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px}
+.kpi b{display:block;font:600 1.9rem/1.1 Georgia,serif}
+.kpi span{color:var(--mut);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin:7px 0;font-size:.85rem}
+.trk{height:14px;background:var(--ln);border-radius:7px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--out);border-radius:7px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:680px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600}
+td input{width:86px;text-align:right;padding:4px 6px}
+.tag{padding:2px 8px;border-radius:10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.leg{display:flex;gap:14px;font-size:.82rem;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}
+.leg i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mut);font-size:11px}
+.note{color:var(--mut);font-size:.8rem;margin:8px 0 0}
+.empty{color:var(--mut);padding:10px 0}
+button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:6px 10px;cursor:pointer}
+:root{--bg:#edf2f6;--card:#fff;--tx:#0f2a36;--mut:#64808c;--ln:#e1eaef;--in:#e58a3a;--out:#0f9d8e;--ok:#12805c;--bad:#d64545;--okbg:#dcf5ea;--badbg:#fde3e1;--r:18px;--sh:0 1px 2px rgba(15,42,54,.05),0 8px 24px rgba(15,42,54,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1519;--card:#122229;--tx:#e6f1f4;--mut:#86a2ad;--ln:#223840;--in:#f0a05a;--out:#34d1bd;--ok:#5fe0ae;--bad:#ff8f8f;--okbg:#12362d;--badbg:#3d2022;--sh:0 8px 24px rgba(0,0,0,.35)}}
+body{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;background:radial-gradient(1100px 480px at 85% -8%,rgba(15,157,142,.14),transparent 60%),var(--bg)}
+main{max-width:1180px}
+.top{background:linear-gradient(120deg,#0a3a4a 0%,#0e6f78 55%,#13a392 100%);color:#fff;border-radius:24px;padding:30px 28px 32px;align-items:flex-start;position:relative;overflow:hidden;margin-bottom:14px}
+.top:after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);pointer-events:none}
+.top h1{font:800 clamp(1.5rem,4vw,2.1rem)/1.15 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}
+.top .sub{color:rgba(255,255,255,.82);font-size:.95rem;margin-top:8px}
+.top label{display:none}
+h2{font:700 1rem/1.3 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:thin}
+.chips button{flex:none;border-radius:999px;padding:7px 15px;font-weight:600;font-size:.85rem;color:var(--mut);background:var(--card);border:1px solid var(--ln);box-shadow:var(--sh)}
+.chips button.on{background:var(--tx);color:var(--bg);border-color:transparent}
+.chips button:focus-visible,select:focus-visible,input:focus-visible,#rst:focus-visible{outline:2px solid var(--out);outline-offset:2px}
+.chips u{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;margin-left:6px;vertical-align:middle;text-decoration:none}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kpi{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:20px 18px 18px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--out)}
+.kpi:nth-child(2):before{background:var(--ok)}.kpi:nth-child(3):before{background:var(--in)}.kpi:nth-child(4):before{background:#6c7bd9}
+.kpi b{font:800 1.8rem/1.15 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:4px}
+.hero-kpi{display:flex;align-items:center;gap:16px}
+.ring{width:88px;height:88px;flex:none}
+.rt{fill:none;stroke:var(--ln);stroke-width:8}.rf{fill:none;stroke:var(--out);stroke-width:8;stroke-linecap:round}
+.bar{grid-template-columns:120px 1fr 56px;margin:12px 0}
+.trk{height:10px;border-radius:99px}
+.trk i{background:linear-gradient(90deg,#0f9d8e,#5ad6c4)}
+table{border-collapse:separate;border-spacing:0}
+th{font-size:.78rem;border-bottom:1px solid var(--ln)}
+td:first-child{font-weight:600}
+tbody tr:hover td{background:color-mix(in srgb,var(--out) 7%,transparent)}
+select,input,button{border-radius:10px}
+td input{background:var(--bg);border-color:transparent}
+td input:focus{border-color:var(--out)}
+.tag{display:inline-flex;align-items:center;gap:6px}
+.tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+input[type=file]{padding:4px;margin-right:8px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right:10px;padding:7px 14px;border:0;border-radius:8px;background:#0b7f74;color:#fff;cursor:pointer}
+#rst{background:transparent;font-weight:600}
+@media(max-width:600px){.top{padding:22px 20px;border-radius:18px}.bar{grid-template-columns:96px 1fr 50px}.card{padding:18px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<main>
+<div class="top">
+  <div>
+    <h1>Efektivitas Pengolahan WWTP</h1>
+    <div class="sub">Perbandingan air limbah inlet dan outlet, pengujian bulanan</div>
+  </div>
+  <label>Bulan pengujian<br>
+    <select id="bln"></select></label>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid2">
+  <div class="card"><h2>Efisiensi penyisihan per parameter</h2><div id="eff"></div>
+    <p class="note">Efisiensi = (inlet − outlet) ÷ inlet. pH dan residual klorin tidak dihitung efisiensinya.</p></div>
+  <div class="card"><h2>Tren bulanan</h2>
+    <select id="par" aria-label="Parameter tren"></select>
+    <div class="leg" style="margin-top:8px"><span><i style="background:var(--in)"></i>Inlet</span><span><i style="background:var(--out)"></i>Outlet</span><span><i style="background:var(--bad)"></i>Baku mutu</span></div>
+    <div id="trend"></div></div>
+</div>
+
+<div class="card">
+  <h2 id="ttl">Data parameter</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Parameter</th><th>Satuan</th><th>Inlet</th><th>Outlet</th><th>Baku mutu outlet</th><th>Efisiensi</th><th>Status</th></tr></thead>
+    <tbody id="tb"></tbody></table></div>
+  <p class="note" id="hint"></p>
+  <p class="note">Baku mutu awal adalah nilai asumsi; sesuaikan dengan izin pembuangan atau peraturan yang berlaku bagi fasilitas Anda. Data Jan–Okt 2026 adalah contoh. Ganti dengan hasil uji lab di tabel ini (tersimpan di browser Anda).</p>
+  <p class="note"><b>Unggah data:</b> pilih file Excel (.xlsx) atau CSV dengan kolom <i>Bulan, Parameter, Inlet, Outlet</i> dan opsional <i>Baku Mutu</i>. Satu file boleh berisi banyak bulan; data bulan yang sama akan ditimpa.</p>
+  <input type="file" id="fil" accept=".csv,.xlsx,.xls,.txt" aria-label="Unggah file data">
+  <button id="rst">Kembalikan data contoh</button>
+  <p class="note" id="msg" role="status"></p>
+</div>
+</main>
+<script>
+const BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const P=[
+ {k:"tss",n:"TSS",u:"mg/L",s:30,d:1},
+ {k:"ph",n:"pH",u:"–",s:null,d:2},
+ {k:"bod",n:"BOD",u:"mg/L",s:30,d:1},
+ {k:"cod",n:"COD",u:"mg/L",s:100,d:1},
+ {k:"cl",n:"Residual klorin",u:"mg/L",s:0.5,d:2},
+ {k:"cu",n:"Tembaga (Cu)",u:"mg/L",s:2,d:2},
+ {k:"fe",n:"Besi (Fe)",u:"mg/L",s:5,d:2},
+ {k:"oil",n:"Minyak & lemak",u:"mg/L",s:5,d:1},
+ {k:"fc",n:"Fecal coliform",u:"MPN/100 mL",s:1000,d:0}];
+const BASE={tss:[220,18],ph:[7.2,7.1],bod:[260,22],cod:[520,70],cl:[0.02,0.4],cu:[1.2,0.3],fe:[8,2.5],oil:[18,3],fc:[240000,300]};
+const KEY="wwtp-dashboard-v1";
+let DATA,STD;
+function seed(){
+  DATA={};STD={};P.forEach(p=>STD[p.k]=p.s);
+  for(let m=0;m<10;m++){DATA[m]={};P.forEach((p,j)=>{
+    const b=BASE[p.k],a=Math.sin(m*1.7+j),c=Math.sin(m*2.3+j+1);
+    const i=b[0]*(1+.15*a),o=b[1]*(1+.35*c);
+    const r=v=>+v.toFixed(p.d);
+    DATA[m][p.k]=p.k==="ph"?[r(7.2+.3*a),r(7.1+.25*c)]:[r(i),r(o)];});}
+}
+function load(){seed();try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);if(o&&o.DATA&&o.STD){DATA=o.DATA;STD=o.STD}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({DATA,STD}))}catch(e){}}
+const ok=v=>typeof v==="number"&&isFinite(v);
+const fmt=(v,d)=>ok(v)?v.toLocaleString("id-ID",{minimumFractionDigits:0,maximumFractionDigits:d<1?0:Math.max(d,1)}):"–";
+function get(m,k){
+  if(m==="all"){let a=[],b=[];Object.values(DATA).forEach(x=>{const r=x[k];if(r&&ok(r[0])&&ok(r[1])){a.push(r[0]);b.push(r[1])}});
+    if(!a.length)return[NaN,NaN];const av=z=>z.reduce((s,v)=>s+v,0)/z.length;return[av(a),av(b)];}
+  const r=(DATA[m]||{})[k];return r?[r[0],r[1]]:[NaN,NaN];
+}
+const hasEff=k=>k!=="ph"&&k!=="cl";
+function eff(p,i,o){return hasEff(p.k)&&ok(i)&&ok(o)&&i>0?(i-o)/i*100:NaN}
+function pass(p,o){if(!ok(o))return null;return p.k==="ph"?o>=6&&o<=9:o<=STD[p.k]}
+const sel=document.getElementById("bln"),par=document.getElementById("par");
+sel.innerHTML='<option value="all">Semua bulan (rata-rata)</option>'+BLN.map((b,i)=>`<option value="${i}">${b} 2026</option>`).join("");
+sel.value=String(Math.min(9,11));
+par.innerHTML=P.map(p=>`<option value="${p.k}">${p.n}</option>`).join("");
+par.value="bod";
+
+function render(){
+  const m=sel.value==="all"?"all":+sel.value;
+  const rows=P.map(p=>{const[i,o]=get(m,p.k);return{p,i,o,e:eff(p,i,o),s:pass(p,o)}});
+  const es=rows.map(r=>r.e).filter(ok),have=rows.filter(r=>r.s!==null);
+  const avg=es.length?es.reduce((a,b)=>a+b,0)/es.length:NaN;
+  const nok=have.filter(r=>r.s).length,nbad=have.length-nok;
+  const best=rows.filter(r=>ok(r.e)).sort((a,b)=>b.e-a.e)[0];
+  document.getElementById("kpis").innerHTML=
+   `<div class="kpi hero-kpi"><svg class="ring" viewBox="0 0 80 80" role="img" aria-label="Efisiensi rata-rata"><circle class="rt" cx="40" cy="40" r="32"/><circle class="rf" cx="40" cy="40" r="32" stroke-dasharray="${(ok(avg)?Math.max(0,Math.min(100,avg)):0)*2.0106} 201.06" transform="rotate(-90 40 40)"/></svg><div><b>${ok(avg)?avg.toFixed(1)+"%":"–"}</b><span>Rata-rata efisiensi penyisihan</span></div></div>
+    <div class="kpi"><b style="color:var(--ok)">${nok}/${have.length||P.length}</b><span>Parameter memenuhi baku mutu</span></div>
+    <div class="kpi"><b style="color:${nbad?"var(--bad)":"inherit"}">${nbad}</b><span>${nbad?"Parameter melebihi baku mutu: "+have.filter(r=>!r.s).map(r=>r.p.n).join(", "):"Tidak ada parameter yang melebihi baku mutu"}</span></div>
+    <div class="kpi"><b>${best?best.p.n:"–"}</b><span>${best?"Efisiensi tertinggi, "+best.e.toFixed(1)+"%":"Belum ada data"}</span></div>`;
+  document.getElementById("eff").innerHTML=es.length?rows.filter(r=>ok(r.e)).map(r=>`<div class="bar"><span>${r.p.n}</span><div class="trk"><i style="width:${Math.max(0,Math.min(100,r.e))}%"></i></div><b>${r.e.toFixed(1)}%</b></div>`).join(""):'<div class="empty">Belum ada data untuk bulan ini. Isi di tabel di bawah.</div>';
+  const edit=m!=="all";
+  document.getElementById("ttl").textContent="Data parameter: "+(edit?BLN[m]+" 2026":"rata-rata semua bulan");
+  document.getElementById("hint").textContent=edit?"Ubah angka inlet, outlet, atau baku mutu langsung di tabel.":"Pilih satu bulan untuk mengubah data. Baku mutu bisa diubah di sini.";
+  document.getElementById("tb").innerHTML=rows.map(r=>{const p=r.p;
+    const cin=edit?`<input type="number" step="any" data-k="${p.k}" data-x="0" value="${ok(r.i)?r.i:""}" aria-label="Inlet ${p.n}">`:fmt(r.i,p.d);
+    const cout=edit?`<input type="number" step="any" data-k="${p.k}" data-x="1" value="${ok(r.o)?r.o:""}" aria-label="Outlet ${p.n}">`:fmt(r.o,p.d);
+    const std=p.k==="ph"?"6 – 9":`<input type="number" step="any" data-s="${p.k}" value="${STD[p.k]}" aria-label="Baku mutu ${p.n}">`;
+    const st=r.s===null?"–":`<span class="tag ${r.s?"ok":"bad"}">${r.s?"Memenuhi":"Melebihi"}</span>`;
+    return`<tr><td>${p.n}</td><td>${p.u}</td><td>${cin}</td><td>${cout}</td><td>${std}</td><td>${ok(r.e)?r.e.toFixed(1)+"%":"–"}</td><td>${st}</td></tr>`}).join("");
+  trend();
+}
+function trend(){
+  const k=par.value,p=P.find(x=>x.k===k);
+  const pts=BLN.map((b,i)=>{const r=(DATA[i]||{})[k];return r&&ok(r[0])&&ok(r[1])?{i,a:r[0],o:r[1]}:null});
+  const vals=pts.filter(Boolean).flatMap(x=>[x.a,x.o]);
+  const lim=k==="ph"?[6,9]:[STD[k]];
+  if(!vals.length){document.getElementById("trend").innerHTML='<div class="empty">Belum ada data.</div>';return}
+  const all=vals.concat(lim.filter(ok));const hi=Math.max(...all)*1.08,lo=k==="ph"?Math.min(5.5,...vals)-.2:0;
+  const W=520,H=240,L=46,R=10,T=10,B=28,x=i=>L+i*(W-L-R)/11,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1));
+  const line=(key,c)=>{const q=pts.filter(Boolean);return`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${q.map(z=>x(z.i)+","+y(z[key])).join(" ")}"/>`+q.map(z=>`<circle cx="${x(z.i)}" cy="${y(z[key])}" r="3" fill="${c}"/>`).join("")};
+  let g="";for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>=100?Math.round(v).toLocaleString("id-ID"):v.toFixed(1)}</text>`}
+  const xl=BLN.map((b,i)=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${b.slice(0,3)}</text>`).join("");
+  const sl=lim.filter(ok).map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bad)" stroke-dasharray="5 4" stroke-width="1.5"/>`).join("");
+  document.getElementById("trend").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren ${p.n} (${p.u})">${g}${xl}${sl}${line("a","var(--in)")}${line("o","var(--out)")}</svg><p class="note">${p.n} dalam ${p.u}. Hanya bulan dengan data lengkap yang digambar.</p>`;
+}
+document.getElementById("tb").addEventListener("change",e=>{
+  const t=e.target,v=t.value===""?NaN:parseFloat(t.value);
+  if(t.dataset.s){if(ok(v))STD[t.dataset.s]=v}
+  else{const m=+sel.value;DATA[m]=DATA[m]||{};const r=DATA[m][t.dataset.k]||[NaN,NaN];r[+t.dataset.x]=v;DATA[m][t.dataset.k]=r}
+  save();render();
+});
+const chipsEl=document.createElement("div");chipsEl.className="chips";chipsEl.setAttribute("role","group");chipsEl.setAttribute("aria-label","Filter bulan");
+document.getElementById("kpis").before(chipsEl);
+function drawChips(){const cur=sel.value;chipsEl.innerHTML=["all"].concat(BLN.map((_,i)=>String(i))).map(v=>{const i=v==="all"?-1:+v;const has=i>=0&&Object.keys(DATA[i]||{}).length;return`<button type="button" data-v="${v}" class="${v===cur?"on":""}" aria-pressed="${v===cur}">${i<0?"Semua":BLN[i].slice(0,3)}${has?"<u></u>":""}</button>`}).join("")}
+chipsEl.onclick=e=>{const b=e.target.closest("button");if(b){sel.value=b.dataset.v;render()}};
+const _render=render;render=function(){_render();drawChips()};
+sel.onchange=render;par.onchange=trend;
+const norm=s=>String(s==null?"":s).toLowerCase().replace(/[^a-z0-9]/g,"");
+const MON=["jan","feb","mar","apr","mei","jun","jul","agu","sep","okt","nov","des"],ALT={may:4,aug:7,agt:7,oct:9,dec:11};
+function monthOf(v){if(typeof v==="number"&&v>=1&&v<=12)return Math.round(v)-1;const s=norm(v);if(/^\d{1,2}$/.test(s)&&+s>=1&&+s<=12)return +s-1;const a=s.slice(0,3);const i=MON.indexOf(a);return i>=0?i:(a in ALT?ALT[a]:-1)}
+function paramOf(v){const s=norm(v);if(!s)return null;if(s==="tss")return"tss";if(s==="ph")return"ph";if(s==="bod"||s==="bod5")return"bod";if(s==="cod")return"cod";if(s.includes("klor")||s==="cl2"||s==="cl")return"cl";if(s.includes("tembaga")||s==="cu")return"cu";if(s.includes("besi")||s==="fe")return"fe";if(s.includes("minyak")||s.includes("oil"))return"oil";if(s.includes("coli")||s==="fc")return"fc";return null}
+function num(v){if(typeof v==="number")return isFinite(v)?v:NaN;let s=String(v==null?"":v).trim().replace(/^[<>≤≥=\s]+/,"");if(!s)return NaN;const c=s.lastIndexOf(","),d=s.lastIndexOf(".");if(c>=0&&d>=0)s=c>d?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");else if(c>=0)s=s.replace(",",".");const n=parseFloat(s);return isFinite(n)?n:NaN}
+function parseCSV(t){t=t.replace(/^\uFEFF/,"");const f=t.split(/\r?\n/)[0]||"";const dl=[";","\t",","].sort((a,b)=>f.split(b).length-f.split(a).length)[0];const out=[];t.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const r=[];let cur="",q=false;for(const ch of l){if(ch=='"')q=!q;else if(ch===dl&&!q){r.push(cur);cur=""}else cur+=ch}r.push(cur);out.push(r)});return out}
+function importRows(rows){
+  const hi=rows.findIndex(r=>r.some(c=>norm(c).includes("inlet")));
+  if(hi<0)throw new Error("kolom Inlet dan Outlet tidak ditemukan di baris judul.");
+  const h=rows[hi].map(norm),ix=re=>h.findIndex(x=>re.test(x));
+  const cm=ix(/bulan|month/),cp=ix(/param/),ci=ix(/inlet/),co=ix(/outlet/),cs=ix(/baku/);
+  if(cm<0||cp<0||co<0)throw new Error("kolom Bulan, Parameter, dan Outlet harus ada.");
+  let n=0,skip=0;const ms=new Set();
+  rows.slice(hi+1).forEach(r=>{if(!r.some(c=>String(c).trim()))return;
+    const m=monthOf(r[cm]),k=paramOf(r[cp]),a=num(r[ci]),b=num(r[co]);
+    if(m<0||!k||(!isFinite(a)&&!isFinite(b))){skip++;return}
+    DATA[m]=DATA[m]||{};DATA[m][k]=[a,b];ms.add(m);n++;
+    if(cs>=0&&k!=="ph"){const s=num(r[cs]);if(isFinite(s))STD[k]=s}});
+  const L=[...ms].sort((x,y)=>x-y);
+  if(!n)throw new Error("tidak ada baris yang cocok. Periksa nama bulan dan parameter.");
+  save();sel.value=String(L[L.length-1]);render();
+  document.getElementById("msg").textContent="Berhasil memuat "+n+" baris untuk bulan "+L.map(i=>BLN[i]).join(", ")+"."+(skip?" "+skip+" baris dilewati karena bulan atau parameter tidak dikenali.":"");
+}
+const fi=document.getElementById("fil");
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;const msg=document.getElementById("msg");
+  try{let rows;
+    if(/\.xlsx?$/i.test(f.name)){if(typeof XLSX==="undefined")throw new Error("pustaka Excel tidak termuat. Simpan file sebagai CSV lalu unggah lagi.");
+      const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""})}
+    else rows=parseCSV(await f.text());
+    importRows(rows);
+  }catch(e){msg.textContent="Gagal membaca file: "+e.message}
+  fi.value=""};
+document.getElementById("rst").onclick=()=>{seed();try{localStorage.removeItem(KEY)}catch(e){}render()};
+load();render();
+</script>
+</body>
+</html>
